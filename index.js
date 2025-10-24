@@ -4,15 +4,22 @@ require('dotenv').config()
 
 var app = express();
 
+app.use(express.json());
 app.use(cors());
 app.use('/public', express.static(process.cwd() + '/public'));
+const multer = require('multer')
+
+const upload = multer({ dest: 'uploads/' })
 
 app.get('/', function (req, res) {
   res.sendFile(process.cwd() + '/views/index.html');
 });
 
-
-
+app.post("/api/fileanalyse", upload.single('upfile'), async (req, res) => {
+  console.log(req.file);
+  const file = req.file
+  res.json({ name: file.originalname, type: file.mimetype, size: file.size })
+})
 
 const port = process.env.PORT || 3000;
 app.listen(port, function () {
